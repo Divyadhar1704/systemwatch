@@ -11,6 +11,7 @@ SERIES = {
     "recv": "#9887ef",    # violet
     "read": "#e24d8b",    # magenta
     "write": "#0aac23",   # green
+    "swap": "#b07cc6",    # orchid
 }
 # Status colors are reserved for state, never used as a series color.
 STATUS = {"OK": "#0aac23", "WARNING": "#fbb315", "CRITICAL": "#dc3c3d", "SERIOUS": "#f18a59"}

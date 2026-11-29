@@ -35,6 +35,9 @@ DEFAULT_THRESHOLDS = {
     "cpu":  {"warning": 75.0, "critical": 90.0},
     "ram":  {"warning": 80.0, "critical": 92.0},
     "disk": {"warning": 85.0, "critical": 95.0},
+    # Swap = the Windows page file. Heavy use means RAM is full and the OS is
+    # moving memory pages to disk, which makes everything slow.
+    "swap": {"warning": 50.0, "critical": 80.0},
 }
 
 # Seconds before the same metric/severity may raise another event.

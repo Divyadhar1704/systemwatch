@@ -64,7 +64,7 @@ with st.sidebar:
     st.markdown("### Alert thresholds")
     st.caption("Drag both handles: left = warning, right = critical.")
     thresholds = {}
-    for metric, label in (("cpu", "CPU"), ("ram", "RAM"), ("disk", "Disk")):
+    for metric, label in (("cpu", "CPU"), ("ram", "RAM"), ("disk", "Disk"), ("swap", "Swap / page file")):
         d = config.DEFAULT_THRESHOLDS[metric]
         warn, crit = st.slider(f"{label} (%)", 10, 100, (int(d["warning"]), int(d["critical"])),
                                key=f"thr_{metric}")
@@ -106,6 +106,7 @@ def current_values(snap: dict) -> dict:
         "cpu": snap["cpu"]["percent"],
         "ram": snap["memory"]["percent"],
         "disk": snap["max_disk"]["percent"] if snap["max_disk"] else 0.0,
+        "swap": snap["memory"]["swap_percent"],
     }
 
 
@@ -154,9 +155,12 @@ def live_dashboard():
                     f"total ↓ {sm.bytes_to_human(net['bytes_recv'])}",
                     accent=charts.SERIES["recv"]),
         ui.kpi_card("Uptime", sm.format_uptime(snap["uptime"]),
-                    f"since {info['boot_time']:%d %b %H:%M}", accent="#6f6f6f"),
-        ui.kpi_card("Processes", f"{len(psutil.pids())}",
-                    f"swap {mem['swap_percent']:.0f}% used", accent="#6f6f6f"),
+                    f"since {info['boot_time']:%d %b %H:%M} · {len(psutil.pids())} processes",
+                    accent="#6f6f6f"),
+        ui.kpi_card("Swap / page file", f"{values['swap']:.1f}%",
+                    f"{sm.bytes_to_human(mem['swap_used'])} of {sm.bytes_to_human(mem['swap_total'])}"
+                    if mem["swap_total"] else "No swap configured",
+                    status["swap"], values["swap"], charts.SERIES["swap"]),
     ]
     for col, card in zip(st.columns(6), cards):
         col.markdown(card, unsafe_allow_html=True)
@@ -573,12 +577,12 @@ def alerts_panel():
         cards = [ui.kpi_card(f"{label} status", f"{values[m]:.1f}%",
                              f"warning {thr[m]['warning']:.0f}% · critical {thr[m]['critical']:.0f}%",
                              status[m], values[m])
-                 for m, label in (("cpu", "CPU"), ("ram", "RAM"), ("disk", "Disk"))]
+                 for m, label in (("cpu", "CPU"), ("ram", "RAM"), ("disk", "Disk"), ("swap", "Swap"))]
         session_events = list(ss.detector.events)
         cards.append(ui.kpi_card("Events this session", str(len(session_events)),
                                  f"{sum(e.severity == 'CRITICAL' for e in session_events)} critical",
                                  accent="#6f6f6f"))
-        for col, card in zip(st.columns(4), cards):
+        for col, card in zip(st.columns(5), cards):
             col.markdown(card, unsafe_allow_html=True)
 
     st.markdown('<div class="sw-section">Session events</div>'

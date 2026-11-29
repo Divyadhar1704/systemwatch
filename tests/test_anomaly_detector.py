@@ -29,6 +29,21 @@ def test_threshold_events():
     assert {(e.metric, e.severity) for e in events} == {("cpu", "WARNING"), ("ram", "CRITICAL")}
 
 
+def test_swap_threshold_alert():
+    d = detector()
+    events = d.check({**OK, "swap": 85}, at(0))                    # default critical is 80
+    assert [(e.metric, e.severity) for e in events] == [("swap", "CRITICAL")]
+    assert events[0].message.startswith("Swap usage 85.0%")
+    resolved = d.check({**OK, "swap": 10}, at(2))
+    assert [(e.metric, e.event_type) for e in resolved] == [("swap", "resolved")]
+
+
+def test_missing_metric_is_skipped():
+    # OK has no "swap" key: the detector must skip it, not crash.
+    assert detector().check(OK, at(0)) == []
+    assert "swap" not in detector().status(OK)
+
+
 def test_cooldown_suppresses_repeats_but_not_escalation():
     d = detector(cooldown_seconds=60)
     assert len(d.check({**OK, "cpu": 80}, at(0))) == 1

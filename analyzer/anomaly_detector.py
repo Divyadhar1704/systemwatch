@@ -19,7 +19,7 @@ from utils.logger import get_logger
 
 log = get_logger("alerts")
 
-METRIC_LABELS = {"cpu": "CPU", "ram": "RAM", "disk": "Disk"}
+METRIC_LABELS = {"cpu": "CPU", "ram": "RAM", "disk": "Disk", "swap": "Swap"}
 SEVERITY_RANK = {"OK": 0, "WARNING": 1, "CRITICAL": 2}
 
 

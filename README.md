@@ -6,7 +6,7 @@ SystemWatch monitors a live machine (CPU, memory, disk, network, processes), rai
 
 **Live demo:** <https://systemwatch-divyadhar.streamlit.app/>. It monitors the cloud server it runs on (see [Public deployment](#public-deployment)); run it locally to monitor your own PC.
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB) ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B) ![Tests](https://img.shields.io/badge/tests-38%20passing-0aac23) ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB) ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B) ![Tests](https://img.shields.io/badge/tests-40%20passing-0aac23) ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
 
 ### Live dashboard
 ![SystemWatch dashboard](docs/dashboard.png)
@@ -25,7 +25,7 @@ SystemWatch monitors a live machine (CPU, memory, disk, network, processes), rai
 | **Processes** | Searchable/sortable table of all processes (PID, user, status, CPU %, memory, threads, start time), top-10 CPU and memory charts, safe terminate with confirmation |
 | **Network** | Interfaces with IPv4/MAC/link state/speed/MTU; TCP connections grouped by state (ESTABLISHED, LISTEN, TIME_WAIT, ...); **listening ports** with owning process and exposure (all interfaces vs this computer only); **service reachability**: TCP connect test to configured hosts every 30 s with DNS and handshake time, alert when a service goes down |
 | **Log analysis** | Upload a log, or use the samples. Auto-detects 4 log formats, extracts timestamp/level/source, attaches stack traces to their parent entry, assigns errors to 10 categories, groups repeats by signature, and shows a timeline, category breakdown and searchable explorer |
-| **Alerts** | Warning/critical thresholds for CPU, RAM and disk (editable live); statistical spike detection (z-score); unreachable-service alerts; 60 s cooldown against alert fatigue; RESOLVED events; toasts and banners; history persisted to `data/events.jsonl` |
+| **Alerts** | Warning/critical thresholds for CPU, RAM, disk and swap / page file (editable live); statistical spike detection (z-score); unreachable-service alerts; 60 s cooldown against alert fatigue; RESOLVED events; toasts and banners; history persisted to `data/events.jsonl` |
 | **Reporting** | Summary statistics (min/mean/p95/max), CSV export of metrics and events, CSV + JSON log analysis report |
 
 ## Architecture
@@ -97,7 +97,7 @@ systemwatch/
 ├── data/
 │   ├── sample_logs/            application.log, web_server.log, syslog.log
 │   └── exports/                Saved reports (created at runtime)
-├── tests/                      38 pytest unit tests
+├── tests/                      40 pytest unit tests
 └── .streamlit/config.toml      Dark theme, upload limit
 ```
 
@@ -148,7 +148,7 @@ CPU rises to ~100%, a critical toast and banner appear, the event is recorded, a
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-The 38 tests cover the CPU calculation, value ranges on real hardware, a multi-threading regression, the public-mode terminate block, listening-port detection and reachability checks against real local sockets (open, closed, unresolvable host), all supported log formats, categorization, signature grouping, encoding detection, alert cooldown/escalation/recovery, spike detection, event persistence and export round-trips.
+The 40 tests cover the CPU calculation, value ranges on real hardware, a multi-threading regression, the public-mode terminate block, listening-port detection and reachability checks against real local sockets (open, closed, unresolvable host), all supported log formats, categorization, signature grouping, encoding detection, alert cooldown/escalation/recovery, spike detection, event persistence and export round-trips.
 
 ## Public deployment
 
@@ -171,7 +171,7 @@ Lines with no timestamp and no level (stack traces) are attached to the previous
 ## Configuration
 
 Edit [config.py](config.py):
-- `DEFAULT_THRESHOLDS`: warning/critical % for CPU, RAM, disk (also adjustable live in the sidebar)
+- `DEFAULT_THRESHOLDS`: warning/critical % for CPU, RAM, disk and swap (also adjustable live in the sidebar)
 - `ALERT_COOLDOWN_SECONDS`, `ANOMALY_Z_SCORE`, `ANOMALY_WINDOW`: alert sensitivity
 - `HISTORY_SIZE`: samples kept in memory
 - `ERROR_CATEGORIES`: keyword rules for log categorization (first match wins)
