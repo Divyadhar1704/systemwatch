@@ -48,6 +48,28 @@ ANOMALY_MIN_DELTA = 20.0    # ignore tiny spikes on an idle machine (percentage 
 # ------------------------------------------------------------ processes
 TOP_PROCESS_COUNT = 10
 
+# -------------------------------------------------------------- network
+# Names shown next to well-known listening ports.
+WELL_KNOWN_PORTS = {
+    22: "SSH", 53: "DNS", 80: "HTTP", 135: "Windows RPC", 139: "NetBIOS", 443: "HTTPS",
+    445: "SMB file sharing", 1433: "SQL Server", 3306: "MySQL", 3389: "Remote Desktop",
+    5040: "Windows CDP", 5432: "PostgreSQL", 5355: "LLMNR", 6379: "Redis", 8501: "Streamlit",
+}
+
+# Services checked for reachability: (display name, host, TCP port).
+# A fixed list on purpose: on the public demo, visitors must not be able to make
+# the server connect to hosts of their choice (that would turn it into a port scanner).
+# Port 443 (HTTPS) is used because many networks block outbound TCP 53 to public
+# DNS servers; tested: 8.8.8.8:53 and 1.1.1.1 timed out on a campus network.
+REACHABILITY_TARGETS = [
+    ("Google", "8.8.8.8", 443),
+    ("GitHub", "github.com", 443),
+    ("PyPI", "pypi.org", 443),
+]
+REACHABILITY_TIMEOUT_SECONDS = 2.0   # per target; a down host costs at most this long
+REACHABILITY_INTERVAL_SECONDS = 30
+SLOW_CONNECT_MS = 300                # connect time above this is shown as "slow"
+
 # --------------------------------------------------------- log analysis
 # Aliases found in real logs mapped to one canonical level.
 LEVEL_ALIASES = {

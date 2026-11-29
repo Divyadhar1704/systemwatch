@@ -63,6 +63,22 @@ def test_invalid_thresholds_rejected():
         detector().set_thresholds({"cpu": {"warning": 95, "critical": 90}})
 
 
+def target(reachable, connect_ms=None):
+    return {"name": "GitHub", "target": "github.com:443", "reachable": reachable,
+            "connect_ms": connect_ms, "error": "" if reachable else "timeout"}
+
+
+def test_target_down_cooldown_and_recovery():
+    d = detector(cooldown_seconds=60)
+    assert d.check_targets([target(True, 20.0)], at(0)) == []          # healthy: no event
+    down = d.check_targets([target(False)], at(30))
+    assert [(e.severity, e.event_type) for e in down] == [("CRITICAL", "unreachable")]
+    assert d.check_targets([target(False)], at(60)) == []              # still down, in cooldown
+    assert len(d.check_targets([target(False)], at(100))) == 1         # reminder after cooldown
+    back = d.check_targets([target(True, 25.0)], at(130))
+    assert [(e.severity, e.event_type) for e in back] == [("INFO", "resolved")]
+
+
 def test_events_are_persisted(tmp_path):
     path = tmp_path / "events.jsonl"
     d = AnomalyDetector(events_file=path, persist=True)

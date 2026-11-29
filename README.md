@@ -4,7 +4,7 @@
 
 SystemWatch monitors a live machine (CPU, memory, disk, network, processes), raises alerts when resources cross configurable thresholds or spike abnormally, and analyzes log files to find, categorize and rank recurring errors. Every number on the dashboard comes from the operating system through `psutil`. Nothing is simulated.
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB) ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B) ![Tests](https://img.shields.io/badge/tests-32%20passing-0aac23) ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB) ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B) ![Tests](https://img.shields.io/badge/tests-38%20passing-0aac23) ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
 
 ### Live dashboard
 ![SystemWatch dashboard](docs/dashboard.png)
@@ -21,9 +21,9 @@ SystemWatch monitors a live machine (CPU, memory, disk, network, processes), rai
 | **System monitoring** | Total and per-core CPU, RAM used/available, page file (swap), every disk partition, disk read/write throughput, network send/receive rate, packet errors/drops, uptime, boot time |
 | **Dashboard** | Live KPI cards with status badges, CPU/RAM history with threshold lines, network and disk I/O graphs, per-core load, partition usage. Auto-refresh with a configurable interval |
 | **Processes** | Searchable/sortable table of all processes (PID, user, status, CPU %, memory, threads, start time), top-10 CPU and memory charts, safe terminate with confirmation |
-| **Network** | Interfaces with IPv4/MAC/link state/speed/MTU; TCP connections grouped by state (ESTABLISHED, LISTEN, TIME_WAIT, ...) |
+| **Network** | Interfaces with IPv4/MAC/link state/speed/MTU; TCP connections grouped by state (ESTABLISHED, LISTEN, TIME_WAIT, ...); **listening ports** with owning process and exposure (all interfaces vs this computer only); **service reachability**: TCP connect test to configured hosts every 30 s with DNS and handshake time, alert when a service goes down |
 | **Log analysis** | Upload a log, or use the samples. Auto-detects 4 log formats, extracts timestamp/level/source, attaches stack traces to their parent entry, assigns errors to 10 categories, groups repeats by signature, and shows a timeline, category breakdown and searchable explorer |
-| **Alerts** | Warning/critical thresholds for CPU, RAM and disk (editable live); statistical spike detection (z-score); 60 s cooldown against alert fatigue; RESOLVED events; toasts and banners; history persisted to `data/events.jsonl` |
+| **Alerts** | Warning/critical thresholds for CPU, RAM and disk (editable live); statistical spike detection (z-score); unreachable-service alerts; 60 s cooldown against alert fatigue; RESOLVED events; toasts and banners; history persisted to `data/events.jsonl` |
 | **Reporting** | Summary statistics (min/mean/p95/max), CSV export of metrics and events, CSV + JSON log analysis report |
 
 ## Architecture
@@ -37,6 +37,7 @@ flowchart LR
     subgraph monitoring
         SM["system_metrics.py<br/>MetricsCollector<br/>snapshots + rolling history"]
         PM["process_monitor.py<br/>ProcessMonitor"]
+        NM["network_monitor.py<br/>listening ports,<br/>reachability checks"]
     end
 
     subgraph analyzer
@@ -49,9 +50,12 @@ flowchart LR
         LG["logger.py<br/>rotating app log"]
     end
 
+    OS -->|psutil, sockets| NM
     SM --> AD
+    NM --> AD
     SM --> UI
     PM --> UI
+    NM --> UI
     AD --> UI
     AD -->|events.jsonl| DATA[("data/")]
     LP --> UI
@@ -76,7 +80,8 @@ systemwatch/
 ├── requirements.txt            Pinned, tested dependency versions
 ├── monitoring/
 │   ├── system_metrics.py       CPU / memory / disk / network / uptime collection
-│   └── process_monitor.py      Process table, top consumers, terminate
+│   ├── process_monitor.py      Process table, top consumers, terminate
+│   └── network_monitor.py      Listening ports, service reachability checks
 ├── analyzer/
 │   ├── log_parser.py           Multi-format log parsing and error analytics
 │   └── anomaly_detector.py     Threshold + statistical alerting, event store
@@ -90,7 +95,7 @@ systemwatch/
 ├── data/
 │   ├── sample_logs/            application.log, web_server.log, syslog.log
 │   └── exports/                Saved reports (created at runtime)
-├── tests/                      32 pytest unit tests
+├── tests/                      38 pytest unit tests
 └── .streamlit/config.toml      Dark theme, upload limit
 ```
 
@@ -100,8 +105,9 @@ systemwatch/
 |---|---|---|
 | `monitoring/system_metrics.py` | Take a snapshot of the machine and keep the last 300 in a `deque` | psutil counters are **cumulative since boot**, so CPU %, network and disk rates are computed as the delta between two samples divided by the elapsed time |
 | `monitoring/process_monitor.py` | List processes safely | `AccessDenied` / `NoSuchProcess` handled per process; per-process CPU divided by core count so 100% means the whole machine |
+| `monitoring/network_monitor.py` | Listening ports and reachability | LISTEN sockets from `net_connections()`, exposure from the bind address (`0.0.0.0` = all interfaces, `127.0.0.1` = local only); reachability times the DNS lookup and the TCP handshake separately, so the error says *which* step failed (DNS, timeout, refused) |
 | `analyzer/log_parser.py` | Turn raw text into a structured DataFrame | Regex timestamp detection per line, level aliases (`FATAL`→CRITICAL, `WARN`→WARNING), continuation lines, keyword categorization, **signature** normalization (IPs/numbers → placeholders) to count recurring errors |
-| `analyzer/anomaly_detector.py` | Decide when something is abnormal | Static thresholds + z-score spike detection, cooldown, immediate escalation, recovery events, JSONL persistence |
+| `analyzer/anomaly_detector.py` | Decide when something is abnormal | Static thresholds + z-score spike detection, unreachable-service alerts, cooldown, immediate escalation, recovery events, JSONL persistence |
 | `utils/data_export.py` | Produce downloadable reports | Returns bytes for the browser; optional timestamped copy on disk; UTF-8 BOM so Excel opens CSVs correctly |
 | `utils/logger.py` | Application logging | Standard format that SystemWatch's own analyzer can parse |
 | `ui/` | Presentation | Fixed color per metric, status colors reserved for alerts, always paired with icon + label |
@@ -140,14 +146,14 @@ CPU rises to ~100%, a critical toast and banner appear, the event is recorded, a
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-The 32 tests cover the CPU calculation, value ranges on real hardware, a multi-threading regression, the public-mode terminate block, all supported log formats, categorization, signature grouping, encoding detection, alert cooldown/escalation/recovery, spike detection, event persistence and export round-trips.
+The 38 tests cover the CPU calculation, value ranges on real hardware, a multi-threading regression, the public-mode terminate block, listening-port detection and reachability checks against real local sockets (open, closed, unresolvable host), all supported log formats, categorization, signature grouping, encoding detection, alert cooldown/escalation/recovery, spike detection, event persistence and export round-trips.
 
 ## Public deployment
 
 SystemWatch can run as a public web demo (for example on Streamlit Community Cloud). Two things to understand:
 
 - **It monitors the server, not the visitor.** psutil reads the machine the Python code runs on. A browser cannot read a visitor's CPU, memory or processes (the browser sandbox prevents it). To monitor your own PC, run SystemWatch locally. To monitor many machines, you would install an agent on each one (see *Possible extensions*).
-- **Set `SYSTEMWATCH_PUBLIC=1` on any public server.** Public mode shows a notice explaining the above and disables process termination, both in the UI and inside `kill_process()`, so a visitor cannot kill processes on the host.
+- **Set `SYSTEMWATCH_PUBLIC=1` on any public server.** Public mode shows a notice explaining the above and disables process termination, both in the UI and inside `kill_process()`, so a visitor cannot kill processes on the host. It also hides the free-form "Test any host and port" box, so visitors cannot use the server as a port scanner; only the fixed targets in `config.REACHABILITY_TARGETS` are checked.
 
 ## Supported log formats
 
@@ -167,6 +173,7 @@ Edit [config.py](config.py):
 - `ALERT_COOLDOWN_SECONDS`, `ANOMALY_Z_SCORE`, `ANOMALY_WINDOW`: alert sensitivity
 - `HISTORY_SIZE`: samples kept in memory
 - `ERROR_CATEGORIES`: keyword rules for log categorization (first match wins)
+- `REACHABILITY_TARGETS`, `REACHABILITY_INTERVAL_SECONDS`, `SLOW_CONNECT_MS`: services to check and how often
 - `PUBLIC_MODE`: set by the `SYSTEMWATCH_PUBLIC=1` environment variable (see *Public deployment*)
 
 ## Troubleshooting

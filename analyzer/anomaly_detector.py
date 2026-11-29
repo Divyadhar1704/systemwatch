@@ -3,6 +3,7 @@
 Two independent checks run on every sample:
   1. Threshold check  - value >= warning / critical limit (user configurable)
   2. Spike check      - z-score of the newest value against a rolling baseline
+A third check, check_targets(), runs on network reachability results.
 
 Raised events are kept in memory, appended to data/events.jsonl and written
 to the application log. A cooldown stops the same alert repeating on every refresh.
@@ -67,6 +68,7 @@ class AnomalyDetector:
         self.events: deque[MonitoringEvent] = deque(maxlen=500)
         self._last_fired: dict[tuple[str, str], datetime] = {}
         self._state: dict[str, str] = {m: "OK" for m in METRIC_LABELS}
+        self._target_down: dict[str, bool] = {}   # reachability target name -> currently down?
 
     def set_thresholds(self, thresholds: dict):
         for metric, levels in thresholds.items():
@@ -139,6 +141,33 @@ class AnomalyDetector:
                                            round(statistics.fmean(past), 1),
                                            f"Abnormal {label} spike: {value:.1f}% vs baseline "
                                            f"{statistics.fmean(past):.1f}% (z={z:.1f})"))
+
+        for event in new:
+            self._emit(event)
+        return new
+
+    def check_targets(self, results: list[dict], timestamp: datetime | None = None) -> list[MonitoringEvent]:
+        """Evaluate reachability results from network_monitor.check_all().
+
+        results: [{"name": "GitHub", "target": "github.com:443", "reachable": False,
+                   "connect_ms": None, "error": "..."}]
+        A target that goes down raises CRITICAL (repeated after the cooldown while
+        it stays down); a target that comes back raises a RESOLVED event.
+        """
+        now = timestamp or datetime.now()
+        new: list[MonitoringEvent] = []
+        for r in results:
+            metric = f"service {r['name']}"
+            was_down = self._target_down.get(r["name"], False)
+            if not r["reachable"]:
+                if not was_down or self._cooled_down((metric, "unreachableCRITICAL"), now):
+                    new.append(MonitoringEvent(now, metric, "CRITICAL", "unreachable", 0.0, 0.0,
+                                               f"{r['name']} ({r['target']}) is unreachable: {r['error']}"))
+            elif was_down:
+                new.append(MonitoringEvent(now, metric, "INFO", "resolved", r["connect_ms"], 0.0,
+                                           f"{r['name']} ({r['target']}) is reachable again "
+                                           f"({r['connect_ms']:.0f} ms)"))
+            self._target_down[r["name"]] = not r["reachable"]
 
         for event in new:
             self._emit(event)

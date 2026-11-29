@@ -15,6 +15,7 @@ import streamlit as st
 import config
 from analyzer import log_parser as lp
 from analyzer.anomaly_detector import AnomalyDetector, load_event_history
+from monitoring import network_monitor as nm
 from monitoring import process_monitor as pm
 from monitoring import system_metrics as sm
 from ui import charts
@@ -344,8 +345,71 @@ def network_panel():
             st.caption("ESTABLISHED = active sessions · LISTEN = open server ports · "
                        "TIME_WAIT / CLOSE_WAIT = connections being torn down")
 
+    st.markdown('<div class="sw-section">Listening ports</div>'
+                '<div class="sw-caption">Programs waiting for incoming TCP connections. '
+                '"All interfaces" means other machines can try to connect (if the firewall allows it); '
+                '"This computer only" means 127.0.0.1 / ::1.</div>', unsafe_allow_html=True)
+    try:
+        ports = pd.DataFrame(nm.get_listening_ports())
+    except (psutil.AccessDenied, OSError) as exc:
+        log.warning("Listening ports unavailable: %s", exc)
+        st.warning(f"Listening ports unavailable: {exc}")
+    else:
+        if ports.empty:
+            st.info("No listening TCP ports found.")
+        else:
+            st.dataframe(ports, hide_index=True, width="stretch", height=300, column_config={
+                "port": st.column_config.NumberColumn("Port", format="%d"),
+                "address": "Local address", "exposure": "Reachable from", "service": "Known service",
+                "pid": st.column_config.NumberColumn("PID", format="%d"), "process": "Process"})
+
+
+def target_card(r: dict) -> str:
+    if not r["reachable"]:
+        return ui.kpi_card(r["name"], "Unreachable", f"{r['target']} · {r['error']}", "CRITICAL")
+    status = "WARNING" if r["connect_ms"] > config.SLOW_CONNECT_MS else "OK"
+    return ui.kpi_card(r["name"], f"{r['connect_ms']:.0f} ms",
+                       f"{r['target']} → {r['ip']} · DNS {r['dns_ms']:.0f} ms", status)
+
+
+@st.fragment(run_every=config.REACHABILITY_INTERVAL_SECONDS if auto_refresh else None)
+def reachability_panel():
+    st.markdown('<div class="sw-section">Service reachability</div>'
+                f'<div class="sw-caption">TCP connect test from this machine every '
+                f'{config.REACHABILITY_INTERVAL_SECONDS} s. The big number is the TCP handshake time; '
+                f'above {config.SLOW_CONNECT_MS} ms is marked slow. An unreachable target raises a '
+                'critical alert.</div>', unsafe_allow_html=True)
+    results = nm.check_all()
+    for event in ss.detector.check_targets(results):
+        st.toast(event.message, icon="🚨" if event.severity == "CRITICAL" else "✅")
+    if not results:
+        st.info("No targets configured in config.REACHABILITY_TARGETS.")
+        return
+    for col, r in zip(st.columns(len(results)), results):
+        col.markdown(target_card(r), unsafe_allow_html=True)
+
+
+@st.fragment
+def probe_panel():
+    # Local only: on a public server, free input would let visitors use it as a port scanner.
+    with st.expander("Test any host and port"):
+        c1, c2, c3 = st.columns([3, 1, 1])
+        host = c1.text_input("Host name or IP", placeholder="e.g. example.com", key="probe_host").strip()
+        port = c2.number_input("Port", min_value=1, max_value=65535, value=443, key="probe_port")
+        c3.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+        if c3.button("Test", width="stretch", disabled=not host):
+            r = nm.check_target(host, host, int(port))
+            if r["reachable"]:
+                st.success(f"{r['target']} is reachable: {r['ip']}, DNS {r['dns_ms']:.0f} ms, "
+                           f"connect {r['connect_ms']:.0f} ms")
+            else:
+                st.error(f"{r['target']}: {r['error']}")
+
 
 with tab_net:
+    reachability_panel()
+    if not config.PUBLIC_MODE:
+        probe_panel()
     network_panel()
 
 
