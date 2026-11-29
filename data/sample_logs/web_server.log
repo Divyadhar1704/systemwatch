@@ -1,0 +1,21 @@
+2026-11-28T12:00:00Z [INFO] nginx-proxy: worker processes started (4 workers)
+2026-11-28T12:00:05Z [INFO] nginx-proxy: upstream backend-1 healthy
+2026-11-28T12:01:13Z [WARN] nginx-proxy: upstream backend-2 responded slowly (1.9s)
+2026-11-28T12:02:40Z [ERROR] nginx-proxy: connect() failed (111: Connection refused) while connecting to upstream 10.0.3.12:8080
+2026-11-28T12:02:41Z [ERROR] nginx-proxy: connect() failed (111: Connection refused) while connecting to upstream 10.0.3.12:8080
+2026-11-28T12:02:43Z [ERROR] nginx-proxy: connect() failed (111: Connection refused) while connecting to upstream 10.0.3.12:8080
+2026-11-28T12:02:45Z [ERROR] nginx-proxy: 503 Service Unavailable returned to client 198.51.100.7
+2026-11-28T12:03:10Z [WARN] nginx-proxy: upstream backend-2 marked as down
+2026-11-28T12:10:22Z [INFO] tls: certificate for shop.example.com valid for 12 more days
+2026-11-28T12:15:00Z [WARN] tls: certificate for api.example.com expires in 3 days
+2026-11-28T12:20:31Z [ERROR] dns: lookup failed for payments.internal: no such host
+2026-11-28T12:20:36Z [ERROR] dns: lookup failed for payments.internal: no such host
+2026-11-28T12:21:00Z [ERROR] gateway: upstream timed out (110: Connection timed out) reading response header
+2026-11-28T12:21:30Z [ERROR] gateway: upstream timed out (110: Connection timed out) reading response header
+2026-11-28T12:25:12Z [INFO] nginx-proxy: upstream backend-2 healthy again
+2026-11-28T12:30:45Z [ERROR] auth-filter: 401 Unauthorized: invalid token for client 198.51.100.23
+2026-11-28T12:30:49Z [ERROR] auth-filter: 401 Unauthorized: invalid token for client 198.51.100.23
+2026-11-28T12:31:02Z [ERROR] auth-filter: 403 Forbidden: client 198.51.100.23 blocked by rate limit
+2026-11-28T12:45:10Z [FATAL] nginx-proxy: worker process 4 exited on signal 11 (core dumped)
+2026-11-28T12:45:11Z [INFO] nginx-proxy: worker process 5 started
+2026-11-28T13:00:00Z [INFO] nginx-proxy: access log rotated

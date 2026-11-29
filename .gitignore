@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+data/exports/
+data/events.jsonl
+data/systemwatch.log*
+
+# Personal study notes and assistant notes: kept on this PC only
+docs/INTERVIEW_GUIDE.md
+CLAUDE.md

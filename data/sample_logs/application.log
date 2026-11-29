@@ -1,0 +1,43 @@
+2026-11-28 08:00:01,102 INFO [main] Application server starting, version 4.2.1
+2026-11-28 08:00:01,350 INFO [config] Loaded configuration from /etc/orderservice/app.yaml
+2026-11-28 08:00:02,018 INFO [db] Connection pool initialised (min=5, max=20)
+2026-11-28 08:00:02,551 INFO [http] Listening on 0.0.0.0:8080
+2026-11-28 08:05:14,778 DEBUG [cache] Cache warm-up finished in 412 ms
+2026-11-28 08:12:45,013 WARNING [db] Slow query detected: 2350 ms on table orders
+2026-11-28 08:15:02,441 INFO [auth] User admin logged in from 10.0.4.21
+2026-11-28 08:21:37,902 ERROR [db] Database connection failed: could not connect to server 10.0.2.15:5432
+2026-11-28 08:21:40,915 ERROR [db] Database connection failed: could not connect to server 10.0.2.15:5432
+2026-11-28 08:21:43,927 ERROR [db] Database connection failed: could not connect to server 10.0.2.15:5432
+2026-11-28 08:21:47,001 WARNING [db] Retrying database connection (attempt 4 of 5)
+2026-11-28 08:21:50,120 INFO [db] Database connection re-established
+2026-11-28 08:30:11,330 WARNING [auth] Failed login attempt for user root from 203.0.113.45
+2026-11-28 08:30:14,481 WARNING [auth] Failed login attempt for user root from 203.0.113.45
+2026-11-28 08:30:17,629 WARNING [auth] Failed login attempt for user admin from 203.0.113.45
+2026-11-28 08:30:20,775 ERROR [auth] Authentication failed: account admin locked after 3 attempts
+2026-11-28 08:44:09,560 ERROR [api] Unhandled exception while processing order 88213
+Traceback (most recent call last):
+  File "/srv/app/orders/service.py", line 142, in create_order
+    total = compute_total(items)
+  File "/srv/app/orders/pricing.py", line 57, in compute_total
+    return sum(i.price * i.qty for i in items)
+TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'
+2026-11-28 08:50:00,004 INFO [scheduler] Nightly report job queued
+2026-11-28 09:02:31,882 WARNING [system] Memory usage high: 87% of heap used
+2026-11-28 09:05:12,300 ERROR [system] Out of memory: failed allocation of 256 MB in worker-3
+2026-11-28 09:05:12,950 CRITICAL [system] Worker process worker-3 crashed, restarting service
+2026-11-28 09:05:18,011 INFO [system] Worker process worker-3 restarted
+2026-11-28 09:15:43,660 ERROR [http] Request timeout after 30000 ms: GET /api/v1/inventory
+2026-11-28 09:16:01,212 ERROR [http] Request timeout after 30000 ms: GET /api/v1/inventory
+2026-11-28 09:17:22,845 ERROR [http] Request timeout after 30000 ms: GET /api/v1/customers
+2026-11-28 09:30:00,000 INFO [scheduler] Nightly report job started
+2026-11-28 09:31:15,470 ERROR [storage] Write failed: no space left on device /var/data/reports
+2026-11-28 09:31:15,471 CRITICAL [storage] Disk /var/data is 100% full, report job aborted
+2026-11-28 09:45:20,118 WARNING [storage] Disk usage at 91% on /var/log
+2026-11-28 10:01:07,390 ERROR [db] Deadlock detected while updating table inventory (transaction 77120)
+2026-11-28 10:03:44,912 ERROR [db] Deadlock detected while updating table inventory (transaction 77193)
+2026-11-28 10:10:10,010 INFO [auth] User operator logged in from 10.0.4.30
+2026-11-28 10:20:55,603 ERROR [files] Permission denied: cannot open /etc/orderservice/secrets.key
+2026-11-28 10:35:02,221 WARNING [http] Response time degraded: p95 = 1850 ms
+2026-11-28 10:40:18,733 ERROR [db] Database connection failed: could not connect to server 10.0.2.16:5432
+2026-11-28 10:58:59,999 INFO [main] Health check OK
+2026-11-28 11:00:00,000 INFO [main] Shutting down gracefully

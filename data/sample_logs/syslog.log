@@ -1,0 +1,16 @@
+Nov 28 14:00:01 srv-app01 CRON[2231]: INFO (root) CMD (/usr/local/bin/backup.sh)
+Nov 28 14:00:03 srv-app01 systemd[1]: INFO Started Daily backup service.
+Nov 28 14:02:17 srv-app01 sshd[4410]: WARNING Failed password for invalid user test from 192.0.2.88 port 52144 ssh2
+Nov 28 14:02:20 srv-app01 sshd[4410]: WARNING Failed password for invalid user test from 192.0.2.88 port 52151 ssh2
+Nov 28 14:02:23 srv-app01 sshd[4410]: ERROR Maximum authentication attempts exceeded for invalid user test from 192.0.2.88
+Nov 28 14:05:44 srv-app01 kernel: WARNING eth0: link down
+Nov 28 14:05:49 srv-app01 kernel: INFO eth0: link up, 1000 Mbps, full duplex
+Nov 28 14:10:12 srv-app01 kernel: ERROR Out of memory: Killed process 5521 (java) total-vm:8123456kB
+Nov 28 14:10:13 srv-app01 systemd[1]: ERROR tomcat.service: Main process exited, code=killed, status=9/KILL
+Nov 28 14:10:13 srv-app01 systemd[1]: WARNING tomcat.service: Failed with result 'signal'. Scheduling restart.
+Nov 28 14:10:18 srv-app01 systemd[1]: INFO Started Apache Tomcat Web Application Container.
+Nov 28 14:20:31 srv-app01 kernel: ERROR EXT4-fs error (device sda2): I/O error while writing block 1048576
+Nov 28 14:20:32 srv-app01 kernel: CRITICAL EXT4-fs (sda2): Remounting filesystem read-only
+Nov 28 14:25:00 srv-app01 backup.sh[2240]: ERROR Write failed: Read-only file system /mnt/backup/daily.tar.gz
+Nov 28 14:30:00 srv-app01 ntpd[812]: INFO Time synchronised with 192.0.2.1, offset +0.003s
+Nov 28 14:35:09 srv-app01 sudo[6001]: NOTICE operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/bin/systemctl restart tomcat
