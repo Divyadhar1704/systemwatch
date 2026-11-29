@@ -115,24 +115,38 @@ systemwatch/
 | `ui/` | Presentation | Fixed color per metric, status colors reserved for alerts, always paired with icon + label |
 | `app.py` | Compose the pages | `st.fragment(run_every=N)` refreshes only the live panels; state kept in `st.session_state` |
 
-## Installation (Windows 11, PowerShell)
+## Run it on your own computer
 
-Requires **Python 3.13** (`py -0` lists your installed versions; download from python.org if 3.13 is missing).
+The [live demo](https://systemwatch-divyadhar.streamlit.app/) shows the cloud server. To monitor **your own** laptop, run SystemWatch on it. Everything stays on your machine: the dashboard is served at `localhost` and nothing is uploaded.
 
-```powershell
-cd C:\Users\<you>\systemwatch
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+**1. Install Python 3.13** from [python.org/downloads](https://www.python.org/downloads/). On Windows, tick **"Add python.exe to PATH"** in the installer. (Tested with 3.13; the pinned packages may not install on newer versions yet.)
+
+**2. Get the code.** Either click the green **Code** button on this page → **Download ZIP** and unzip it, or use Git:
+
+```bash
+git clone https://github.com/Divyadhar1704/systemwatch.git
+cd systemwatch
 ```
 
-## Running
+**3. Install and run.** Open a terminal in the `systemwatch` folder:
 
+**Windows (PowerShell)**
 ```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-The dashboard opens at <http://localhost:8501>. Stop it with `Ctrl+C`.
+**Linux / macOS**
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
+```
+
+**4.** Your browser opens <http://localhost:8501> with your machine's live data. Stop it with `Ctrl+C` in the terminal. Next time, only the last command of step 3 is needed.
+
+Developed and tested on Windows 11; also runs on Linux (the live demo). On macOS, the listening-ports table needs `sudo`, because macOS restricts other processes' connection info; everything else works without it.
 
 **Demo: trigger real alerts.** In a second terminal:
 
