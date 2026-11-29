@@ -157,7 +157,7 @@ def live_dashboard():
         ui.kpi_card("Uptime", sm.format_uptime(snap["uptime"]),
                     f"since {info['boot_time']:%d %b %H:%M} · {len(psutil.pids())} processes",
                     accent="#6f6f6f"),
-        ui.kpi_card("Swap / page file", f"{values['swap']:.1f}%",
+        ui.kpi_card("Swap", f"{values['swap']:.1f}%",
                     f"{sm.bytes_to_human(mem['swap_used'])} of {sm.bytes_to_human(mem['swap_total'])}"
                     if mem["swap_total"] else "No swap configured",
                     status["swap"], values["swap"], charts.SERIES["swap"]),
