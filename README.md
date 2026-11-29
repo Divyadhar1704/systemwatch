@@ -4,6 +4,8 @@
 
 SystemWatch monitors a live machine (CPU, memory, disk, network, processes), raises alerts when resources cross configurable thresholds or spike abnormally, and analyzes log files to find, categorize and rank recurring errors. Every number on the dashboard comes from the operating system through `psutil`. Nothing is simulated.
 
+**Live demo:** <https://systemwatch-divyadhar.streamlit.app/>. It monitors the cloud server it runs on (see [Public deployment](#public-deployment)); run it locally to monitor your own PC.
+
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB) ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B) ![Tests](https://img.shields.io/badge/tests-38%20passing-0aac23) ![Platform](https://img.shields.io/badge/platform-Windows%2011-0078D4)
 
 ### Live dashboard
